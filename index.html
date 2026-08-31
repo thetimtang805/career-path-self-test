@@ -1,0 +1,670 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>设计师职业发展自测工具</title>
+<style>
+  :root{
+    --bg: #f6f5f2;
+    --card: #ffffff;
+    --ink: #1c1c1c;
+    --ink-soft: #6b6b66;
+    --line: #e7e5df;
+    --accent: #2f6f5e;
+    --accent-soft: #e6efec;
+    --warn: #b3542b;
+    --warn-soft: #f7ece4;
+    --radius: 16px;
+    --maxw: 640px;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:var(--bg);
+    color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Helvetica Neue",Arial,sans-serif;
+    line-height:1.6;
+    -webkit-font-smoothing:antialiased;
+  }
+  #app{
+    max-width:var(--maxw);
+    margin:0 auto;
+    padding:20px 20px 80px;
+    min-height:100vh;
+  }
+  header.top{
+    position:sticky;
+    top:0;
+    background:var(--bg);
+    padding:12px 0 16px;
+    z-index:10;
+  }
+  .brand{
+    font-size:13px;
+    color:var(--ink-soft);
+    letter-spacing:.02em;
+    margin-bottom:10px;
+  }
+  .progress-track{
+    height:6px;
+    background:var(--line);
+    border-radius:99px;
+    overflow:hidden;
+  }
+  .progress-fill{
+    height:100%;
+    background:var(--accent);
+    border-radius:99px;
+    transition:width .35s ease;
+  }
+  .progress-label{
+    display:flex;
+    justify-content:space-between;
+    font-size:12px;
+    color:var(--ink-soft);
+    margin-top:6px;
+  }
+
+  .card{
+    background:var(--card);
+    border:1px solid var(--line);
+    border-radius:var(--radius);
+    padding:28px 24px;
+    margin-top:8px;
+  }
+
+  h1{font-size:22px;margin:0 0 12px;}
+  h2{font-size:19px;margin:0 0 14px;}
+  h3{font-size:16px;margin:24px 0 10px;}
+  p{margin:0 0 12px;color:var(--ink);}
+  .muted{color:var(--ink-soft);font-size:14px;}
+
+  .dim-tag{
+    display:inline-block;
+    font-size:12px;
+    color:var(--accent);
+    background:var(--accent-soft);
+    padding:3px 10px;
+    border-radius:99px;
+    margin-bottom:14px;
+  }
+
+  .q-text{
+    font-size:18px;
+    font-weight:600;
+    margin:0 0 22px;
+    line-height:1.55;
+  }
+
+  .scale{
+    display:flex;
+    flex-direction:column;
+    gap:10px;
+  }
+  .scale-option{
+    display:flex;
+    align-items:center;
+    gap:14px;
+    padding:14px 16px;
+    border:1.5px solid var(--line);
+    border-radius:12px;
+    cursor:pointer;
+    transition:border-color .15s, background .15s;
+    background:#fff;
+  }
+  .scale-option:hover{border-color:#c8d8d2;}
+  .scale-option.selected{
+    border-color:var(--accent);
+    background:var(--accent-soft);
+  }
+  .scale-num{
+    width:28px;height:28px;
+    border-radius:50%;
+    border:1.5px solid var(--line);
+    display:flex;align-items:center;justify-content:center;
+    font-size:13px;font-weight:600;
+    flex-shrink:0;
+    color:var(--ink-soft);
+  }
+  .scale-option.selected .scale-num{
+    border-color:var(--accent);
+    background:var(--accent);
+    color:#fff;
+  }
+  .scale-copy{font-size:14.5px;}
+  .scale-copy b{display:block;font-size:14.5px;font-weight:600;}
+  .scale-copy span{font-size:12.5px;color:var(--ink-soft);}
+
+  .bool-row{display:flex;gap:12px;}
+  .bool-option{
+    flex:1;
+    text-align:center;
+    padding:16px;
+    border:1.5px solid var(--line);
+    border-radius:12px;
+    cursor:pointer;
+    font-weight:600;
+    background:#fff;
+  }
+  .bool-option.selected{border-color:var(--accent);background:var(--accent-soft);color:var(--accent);}
+
+  textarea{
+    width:100%;
+    border:1.5px solid var(--line);
+    border-radius:12px;
+    padding:12px 14px;
+    font-family:inherit;
+    font-size:14.5px;
+    resize:vertical;
+    min-height:64px;
+    margin-top:10px;
+  }
+  textarea:focus{outline:none;border-color:var(--accent);}
+
+  .nav-row{
+    display:flex;
+    gap:12px;
+    margin-top:26px;
+  }
+  button{
+    font-family:inherit;
+    font-size:15px;
+    font-weight:600;
+    border-radius:12px;
+    border:none;
+    padding:14px 20px;
+    cursor:pointer;
+    transition:opacity .15s, transform .05s;
+  }
+  button:active{transform:scale(0.98);}
+  .btn-primary{
+    background:var(--accent);
+    color:#fff;
+    flex:1;
+  }
+  .btn-primary:disabled{opacity:.35;cursor:not-allowed;}
+  .btn-ghost{
+    background:transparent;
+    color:var(--ink-soft);
+    border:1.5px solid var(--line);
+  }
+  .btn-block{width:100%;margin-top:14px;}
+
+  /* Intro */
+  .intro-list{margin:18px 0;padding:0;list-style:none;}
+  .intro-list li{
+    display:flex;
+    gap:10px;
+    padding:10px 0;
+    border-bottom:1px solid var(--line);
+    font-size:14.5px;
+  }
+  .intro-list li:last-child{border-bottom:none;}
+  .intro-list .n{color:var(--accent);font-weight:700;}
+
+  /* Results */
+  .score-row{
+    display:flex;
+    align-items:center;
+    gap:12px;
+    margin-bottom:14px;
+  }
+  .score-label{width:100px;font-size:13.5px;color:var(--ink-soft);flex-shrink:0;}
+  .score-bar-track{
+    flex:1;
+    height:10px;
+    background:var(--line);
+    border-radius:99px;
+    overflow:hidden;
+  }
+  .score-bar-fill{
+    height:100%;
+    background:var(--accent);
+    border-radius:99px;
+  }
+  .score-num{width:34px;text-align:right;font-size:13px;font-weight:700;color:var(--ink);flex-shrink:0;}
+
+  .path-card{
+    border:1.5px solid var(--line);
+    border-radius:14px;
+    padding:20px;
+    margin-top:14px;
+  }
+  .path-card.primary{border-color:var(--accent);background:var(--accent-soft);}
+  .path-badge{
+    display:inline-block;
+    font-size:11.5px;
+    font-weight:700;
+    padding:2px 10px;
+    border-radius:99px;
+    margin-bottom:10px;
+  }
+  .path-badge.primary{background:var(--accent);color:#fff;}
+  .path-badge.secondary{background:#e7e5df;color:var(--ink-soft);}
+  .path-title{font-size:17px;font-weight:700;margin-bottom:6px;}
+  .path-feature{font-size:13.5px;color:var(--ink-soft);margin-bottom:12px;}
+  .path-card ul{margin:0;padding-left:20px;}
+  .path-card li{font-size:14px;margin-bottom:6px;}
+
+  .constraint-box{
+    background:var(--warn-soft);
+    border:1px solid #ecd3c0;
+    border-radius:12px;
+    padding:16px 18px;
+    margin-top:18px;
+  }
+  .constraint-box h3{margin-top:0;color:var(--warn);font-size:14.5px;}
+  .constraint-box p{font-size:13.5px;margin-bottom:6px;}
+
+  .followup-box{
+    background:#f2f0ea;
+    border-radius:12px;
+    padding:16px 18px;
+    margin-top:16px;
+  }
+  .followup-box p{font-size:13.5px;margin-bottom:10px;}
+
+  .quote{
+    border-left:3px solid var(--accent);
+    padding-left:14px;
+    font-size:13.5px;
+    color:var(--ink-soft);
+    margin:10px 0 16px;
+    font-style:normal;
+  }
+
+  footer.hint{
+    text-align:center;
+    font-size:12px;
+    color:#a8a6a0;
+    margin-top:28px;
+  }
+
+  @media print{
+    header.top, .nav-row, .btn-block, footer.hint{display:none !important;}
+    body{background:#fff;}
+    .card{border:none;padding:0;}
+  }
+</style>
+</head>
+<body>
+<div id="app"></div>
+
+<script>
+/* ---------------------------------------------------------
+   数据模型：题目 / 维度 / 计分模型 / 路径画像
+--------------------------------------------------------- */
+
+const DIMENSIONS = {
+  A: { name: "时间投入意愿", short:"A" },
+  B: { name: "成长模式偏好", short:"B" },
+  C: { name: "不确定性承受度", short:"C" },
+  D: { name: "自主权需求", short:"D" },
+  E: { name: "组织政治容忍度", short:"E" },
+};
+
+// 主问卷题目：type = scale(1-5) | bool(是/否)
+const QUESTIONS = [
+  { id:"A1", dim:"A", type:"scale", text:"如果未来1-2年每天工作11-12小时能显著加快我的晋升和涨薪速度，我愿意接受。" },
+  { id:"A2", dim:"A", type:"scale", text:"比起有大量个人时间但成长慢，我更愿意牺牲生活时间换取专业能力的快速提升。" },
+  { id:"A3", dim:"A", type:"scale", text:"我目前的生活阶段（婚恋/家庭/健康状况）允许我高强度投入工作。" },
+
+  { id:"B1", dim:"B", type:"scale", text:"比起独立把一件事做到极致，我更享受协调资源、影响一群人朝同一个方向努力。" },
+  { id:"B2", dim:"B", type:"scale", text:"我对“管理”这件事本身有兴趣，愿意学习向上管理、团队管理的技能。" },
+  { id:"B3", dim:"B", type:"scale", reverse:true, text:"相比往上爬职级，我更想在设计专业本身做到“这个领域里数得上号的人”。" },
+
+  { id:"C1", dim:"C", type:"scale", text:"相比一份稳定但天花板明确的工作，我更能接受“可能失败，但上限很高”的机会。" },
+  { id:"C2", dim:"C", type:"scale", text:"如果要跟随一个我信任的老板/团队从零开始做一件事，即使薪酬不高、资源匮乏，我也愿意尝试。" },
+  { id:"C3", dim:"C", type:"scale", text:"过去做选择时，我更倾向抓住机会窗口，而不是先把风险想清楚再行动。" },
+
+  { id:"D1", dim:"D", type:"scale", text:"如果我的设计方案总是被自上而下地否定或改动，即使工作稳定，我也会感到明显痛苦。" },
+  { id:"D2", dim:"D", type:"scale", text:"我希望自己做的设计能接受真实市场/用户的检验，而不只是满足内部审批。" },
+  { id:"D3", dim:"D", type:"scale", text:"相比稳定的工作节奏，我更看重“我的决策能真正落地并被看见”。" },
+
+  { id:"E1", dim:"E", type:"scale", text:"我愿意花时间理解公司的权力结构、汇报线，并有策略地经营这些关系。" },
+  { id:"E2", dim:"E", type:"scale", text:"面对“能力强但不擅长表达/汇报”和“能力中等但很会展示成果”的同事，我认为后者短期内更容易晋升，这个现实我可以接受。" },
+  { id:"E3", dim:"E", type:"scale", text:"我不介意在做好设计本身之外，投入精力做跨部门沟通、争取资源这类“设计之外”的工作。" },
+
+  { id:"G1", dim:"G", type:"scale", text:"比起视觉/交互执行本身，我更享受业务或技术层面的判断和权衡（例如：这个功能到底该不该做、技术方案哪个更优）。", extra:true },
+
+  { id:"F1", dim:"F", type:"bool", text:"我有明确的签证/身份限制，会影响我能选择的公司/地区范围。" },
+  { id:"F2", dim:"F", type:"bool", text:"我有家庭经济压力，需要在短期内（1年内）获得稳定且有竞争力的收入。" },
+  { id:"F3", dim:"F", type:"bool", text:"我的家人/伴侣对我的职业选择有明确的期待或反对意见。", withNote:true },
+];
+
+const SCALE_LABELS = [
+  { v:1, label:"非常不同意", sub:"完全不是我" },
+  { v:2, label:"比较不同意", sub:"" },
+  { v:3, label:"一般", sub:"说不好 / 中立" },
+  { v:4, label:"比较同意", sub:"" },
+  { v:5, label:"非常同意", sub:"完全是我" },
+];
+
+/* ---------------------------------------------------------
+   状态管理 + 本地持久化
+--------------------------------------------------------- */
+const STORAGE_KEY = "career_self_test_v1";
+
+let state = loadState() || {
+  step: 0,          // 0 = 封面, 1..N = 题目, N+1 = 结果
+  answers: {},       // { A1: 4, F3note: "..." }
+};
+
+function saveState(){
+  try{
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  }catch(e){
+    // 隐私模式 / 存储被禁用时静默降级为纯内存状态，不影响当前会话使用
+  }
+}
+function loadState(){
+  try{
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if(!raw) return null;
+    return JSON.parse(raw);
+  }catch(e){ return null; }
+}
+function resetState(){
+  state = { step:0, answers:{} };
+  saveState();
+  render();
+}
+
+/* ---------------------------------------------------------
+   计分逻辑
+--------------------------------------------------------- */
+function avg(vals){
+  const nums = vals.filter(v => typeof v === "number");
+  if(nums.length === 0) return 0;
+  return nums.reduce((a,b)=>a+b,0) / nums.length;
+}
+
+function computeScores(){
+  const a = state.answers;
+  const A = avg([a.A1, a.A2, a.A3]);
+  const B = avg([a.B1, a.B2, (typeof a.B3 === "number" ? 6 - a.B3 : undefined)]);
+  const C = avg([a.C1, a.C2, a.C3]);
+  const D = avg([a.D1, a.D2, a.D3]);
+  const E = avg([a.E1, a.E2, a.E3]);
+  const G = typeof a.G1 === "number" ? a.G1 : 0;
+  return { A, B, C, D, E, G };
+}
+
+function matchPaths(scores){
+  const paths = [];
+  const { A, B, C, D, E, G } = scores;
+
+  if(A >= 4 && B >= 4 && E >= 3.5){
+    paths.push("ladder");
+  }
+  if(B <= 2.5 && A >= 3 && A <= 4){
+    paths.push("ic");
+  }
+  if(G >= 4){
+    paths.push("pivot");
+  }
+  if(C >= 4 && D >= 4){
+    paths.push("studio_startup");
+  }
+  if(D <= 2.5 && A <= 2.5){
+    paths.push("state_owned");
+  }
+
+  // 若一条都没命中（分数都居中），给出“居中未分化”的提示型建议
+  return paths;
+}
+
+const PATH_PROFILES = {
+  ladder: {
+    title: "路径一：Career Ladder（大厂晋升路线）",
+    feature: "高时间投入 · 享受影响力扩张 · 能玩转组织政治",
+    tips: [
+      "优先投递核心业务部门，不要为了 WLB 去边缘部门，会拖慢晋升节奏",
+      "作品集要突出“业务复杂度驾驭能力”和“跨团队推动力”，而非单纯视觉呈现",
+      "提前学习向上管理、汇报表达，这是这条路径的隐藏必修课",
+    ],
+  },
+  ic: {
+    title: "路径二：扎实 IC（个人贡献者路线）",
+    feature: "中等时间投入 · 偏好专业深度 · 对管理事务无兴趣",
+    tips: [
+      "找一家愿意给资深 IC 发展通道（非管理线晋升通道）的公司，入职前直接确认",
+      "尽早开始经营副业 / 个人 IP（客户资源、小产品、内容），不要等主业“够稳”才开始",
+      "作品集应突出专业深度和方法论沉淀，而非管理案例",
+    ],
+  },
+  pivot: {
+    title: "路径三：转行（PM / 独立开发者 / 创业等）",
+    feature: "对纯设计执行兴趣不高，更享受业务/技术判断",
+    tips: [
+      "尽早在现有设计岗位上争取参与业务决策的机会（如需求评审、数据分析），积累转型筹码",
+      "用现有设计背景 + 补充业务/技术知识，包装成差异化优势，而非从零开始",
+      "面试时坦诚说明转型逻辑，用“设计背景如何反哺新岗位”作为叙事主线",
+    ],
+    note: "这条路径量表覆盖有限，建议结合 1v1 对话进一步确认转型意愿的强度和方向。",
+  },
+  studio_startup: {
+    title: "路径四：工作室主理人 / Startup 合伙人",
+    feature: "高不确定性承受度 · 高自主权需求",
+    tips: [
+      "【Startup 合伙人】优先考察“跟谁”而不是“哪家公司”——加入前深入了解创始团队的过往判断力和执行力",
+      "【工作室主理人】入行前先积累 1-2 个可独立主导、可署名的完整项目，作为工作室的信任背书",
+      "作品集要突出 0-1 完整旅程的叙事能力（idea → 验证 → 迭代），这是这条路径面试最看重的",
+      "提前评估自己的财务缓冲期，避免因资金压力被迫在关键阶段放弃",
+    ],
+    followup: "如果要冒险，你更愿意赌一个你信任的团队，还是赌自己独立把控全局？倾向前者更接近“合伙人”路线，倾向后者、且不介意自己处理商务/客户管理的，更接近“工作室主理人”路线。",
+  },
+  state_owned: {
+    title: "路径五：体制内 / 央国企",
+    feature: "低自主权需求 · 低时间投入意愿 · 追求稳定",
+    tips: [
+      "诚实评估自己对“设计不被市场验证”这件事的长期心理承受度，避免几年后陷入职业倦怠",
+      "可以考虑“体制内 + 业余时间保留市场化项目练习”的组合模式，保留退出选项",
+      "不必因为这个选择感到“不够上进”——路径没有优劣，只有适配",
+    ],
+  },
+};
+
+/* ---------------------------------------------------------
+   渲染
+--------------------------------------------------------- */
+const app = document.getElementById("app");
+
+const mainQuestions = QUESTIONS; // 全部题目按顺序作答
+const totalSteps = mainQuestions.length;
+
+function render(){
+  if(state.step === 0){
+    renderIntro();
+  } else if(state.step >= 1 && state.step <= totalSteps){
+    renderQuestion(state.step - 1);
+  } else {
+    renderResults();
+  }
+  window.scrollTo({top:0, behavior:"instant" in window ? "instant" : "auto"});
+}
+
+function progressBar(current, total){
+  const pct = Math.round((current/total) * 100);
+  return `
+    <div class="progress-track"><div class="progress-fill" style="width:${pct}%"></div></div>
+    <div class="progress-label"><span>进度</span><span>${current} / ${total}</span></div>
+  `;
+}
+
+function renderIntro(){
+  app.innerHTML = `
+    <header class="top">
+      <div class="brand">设计师职业发展自测工具</div>
+    </header>
+    <div class="card">
+      <span class="dim-tag">约需 5 分钟</span>
+      <h1>先看清路径，再谈职业规划</h1>
+      <p class="muted">这套自测基于「设计师职业发展路径」课程整理，用 ${totalSteps} 道题帮你定位当前更适配的职业路径倾向，并给出具体的行动建议。</p>
+      <ul class="intro-list">
+        <li><span class="n">01</span><span>逐题作答，凭第一直觉，不要反复纠结</span></li>
+        <li><span class="n">02</span><span>系统会自动计算你在 5 个维度上的倾向分数</span></li>
+        <li><span class="n">03</span><span>得到匹配的职业路径画像 + 可执行的行动建议</span></li>
+        <li><span class="n">04</span><span>结果仅供参考，最终判断建议结合教练 1v1 对话校准</span></li>
+      </ul>
+      <button class="btn-primary btn-block" onclick="goTo(1)">开始测评</button>
+    </div>
+    <footer class="hint">你的作答只保存在本地浏览器中，刷新页面不会丢失进度</footer>
+  `;
+}
+
+function renderQuestion(idx){
+  const q = mainQuestions[idx];
+  const stepNum = idx + 1;
+  const answered = state.answers[q.id] !== undefined;
+
+  let dimLabel = DIMENSIONS[q.dim] ? DIMENSIONS[q.dim].name : (q.dim === "G" ? "转行倾向（补充题）" : "现实约束");
+
+  let bodyHtml = "";
+  if(q.type === "scale"){
+    bodyHtml = `<div class="scale">` + SCALE_LABELS.map(opt => {
+      const sel = state.answers[q.id] === opt.v ? "selected" : "";
+      return `
+        <div class="scale-option ${sel}" onclick="answerScale('${q.id}', ${opt.v})">
+          <div class="scale-num">${opt.v}</div>
+          <div class="scale-copy"><b>${opt.label}</b>${opt.sub ? `<span>${opt.sub}</span>` : ""}</div>
+        </div>
+      `;
+    }).join("") + `</div>`;
+  } else if(q.type === "bool"){
+    const yesSel = state.answers[q.id] === true ? "selected" : "";
+    const noSel = state.answers[q.id] === false ? "selected" : "";
+    bodyHtml = `
+      <div class="bool-row">
+        <div class="bool-option ${yesSel}" onclick="answerBool('${q.id}', true)">是</div>
+        <div class="bool-option ${noSel}" onclick="answerBool('${q.id}', false)">否</div>
+      </div>
+      ${q.withNote ? `<textarea placeholder="如有期待或反对意见，可以简单写一下（选填）" oninput="answerNote('${q.id}', this.value)">${state.answers[q.id+"note"] || ""}</textarea>` : ""}
+    `;
+  }
+
+  app.innerHTML = `
+    <header class="top">
+      <div class="brand">设计师职业发展自测工具</div>
+      ${progressBar(stepNum, totalSteps)}
+    </header>
+    <div class="card">
+      <span class="dim-tag">${dimLabel}</span>
+      <div class="q-text">${q.text}</div>
+      ${bodyHtml}
+      <div class="nav-row">
+        <button class="btn-ghost" onclick="goTo(${state.step - 1})">上一步</button>
+        <button class="btn-primary" id="nextBtn" ${answered ? "" : "disabled"} onclick="goTo(${state.step + 1})">下一步</button>
+      </div>
+    </div>
+  `;
+}
+
+function answerScale(id, val){
+  state.answers[id] = val;
+  saveState();
+  render();
+}
+function answerBool(id, val){
+  state.answers[id] = val;
+  saveState();
+  render();
+}
+function answerNote(id, val){
+  state.answers[id+"note"] = val;
+  saveState();
+}
+
+function goTo(step){
+  if(step < 0) step = 0;
+  state.step = step;
+  saveState();
+  render();
+}
+
+function renderResults(){
+  const scores = computeScores();
+  const matched = matchPaths(scores);
+  const a = state.answers;
+
+  const dimRows = ["A","B","C","D","E"].map(k => {
+    const v = scores[k];
+    const pct = Math.round((v/5)*100);
+    return `
+      <div class="score-row">
+        <div class="score-label">${DIMENSIONS[k].name}</div>
+        <div class="score-bar-track"><div class="score-bar-fill" style="width:${pct}%"></div></div>
+        <div class="score-num">${v.toFixed(1)}</div>
+      </div>
+    `;
+  }).join("");
+
+  let pathsHtml = "";
+  if(matched.length === 0){
+    pathsHtml = `
+      <div class="path-card">
+        <div class="path-title">你的分数比较居中，倾向尚未明显分化</div>
+        <p class="muted" style="font-size:13.5px;">这通常说明你还处在探索期，或者对多条路径都有一定兴趣。建议不要急于下结论，可以带着这份分数去和教练做一次 1v1 对话，结合真实经历进一步校准。</p>
+      </div>
+    `;
+  } else {
+    pathsHtml = matched.map((key, i) => {
+      const p = PATH_PROFILES[key];
+      const isPrimary = i === 0;
+      return `
+        <div class="path-card ${isPrimary ? "primary" : ""}">
+          <span class="path-badge ${isPrimary ? "primary" : "secondary"}">${isPrimary ? "主要倾向" : "次要倾向"}</span>
+          <div class="path-title">${p.title}</div>
+          <div class="path-feature">${p.feature}</div>
+          <ul>${p.tips.map(t => `<li>${t}</li>`).join("")}</ul>
+          ${p.note ? `<div class="quote">${p.note}</div>` : ""}
+          ${p.followup ? `<div class="followup-box"><p><b>子形态判断问题：</b>${p.followup}</p></div>` : ""}
+        </div>
+      `;
+    }).join("");
+  }
+
+  // 现实约束 F
+  const f1 = a.F1, f2 = a.F2, f3 = a.F3, f3note = a.F3note;
+  const constraintsTrue = [];
+  if(f1) constraintsTrue.push("你有明确的签证/身份限制，会影响可选择的公司/地区范围。");
+  if(f2) constraintsTrue.push("你有短期（1年内）稳定收入的现实压力，高风险路径可能需要先延后。");
+  if(f3) constraintsTrue.push(`家人/伴侣对你的职业选择有明确期待或反对意见${f3note ? "：“" + f3note + "”" : "。"}`);
+
+  const constraintHtml = constraintsTrue.length > 0 ? `
+    <div class="constraint-box">
+      <h3>⚠ 现实约束提醒</h3>
+      ${constraintsTrue.map(c => `<p>${c}</p>`).join("")}
+      <p style="margin-top:10px;"><b>使用建议：</b>路径倾向反映的是你的偏好，不代表可以忽略现实约束。如果两者冲突，建议把约束当作"当下可执行的第一步"的边界条件，而不是否定自己的倾向——比如倾向创业但短期需要稳定收入，可以先在大厂/成熟公司积累 12-18 个月再切换。</p>
+    </div>
+  ` : "";
+
+  app.innerHTML = `
+    <header class="top">
+      <div class="brand">设计师职业发展自测工具</div>
+    </header>
+    <div class="card">
+      <span class="dim-tag">测评结果</span>
+      <h1>你的职业路径倾向</h1>
+      <p class="muted">以下结果基于你的作答自动计算，仅供参考，建议结合教练 1v1 对话进一步校准。</p>
+
+      <h3>维度分数（1-5分）</h3>
+      ${dimRows}
+
+      <h3>匹配路径与行动建议</h3>
+      ${pathsHtml}
+
+      ${constraintHtml}
+
+      <button class="btn-ghost btn-block" onclick="window.print()">打印 / 保存为 PDF</button>
+      <button class="btn-ghost btn-block" onclick="if(confirm('确定要重新测评吗？当前结果将被清除。')) resetState()">重新测评</button>
+    </div>
+    <footer class="hint">课程配套材料：《设计师职业发展路径》《设计师职业发展自测工具》</footer>
+  `;
+}
+
+render();
+</script>
+</body>
+</html>
