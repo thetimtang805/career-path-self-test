@@ -722,6 +722,68 @@ function goTo(step){
   render();
 }
 
+function buildReportMarkdown(){
+  const scores = computeScores();
+  const matched = matchPaths(scores);
+  const a = state.answers;
+
+  const dateStr = new Date().toLocaleDateString("zh-CN", { year:"numeric", month:"2-digit", day:"2-digit" });
+
+  let md = `# 设计师职业发展自测报告\n\n`;
+  md += `测评日期：${dateStr}\n\n---\n\n`;
+  md += `## 一、维度分数（1-5分）\n\n`;
+  md += `| 维度 | 分数 |\n|---|---|\n`;
+  ["A","B","C","D","E"].forEach(k => {
+    md += `| ${DIMENSIONS[k].name} | ${scores[k].toFixed(1)} |\n`;
+  });
+
+  md += `\n## 二、匹配路径与行动建议\n\n`;
+  if(matched.length === 0){
+    md += `你的分数比较居中，倾向尚未明显分化。这通常说明你还处在探索期，或者对多条路径都有一定兴趣。建议不要急于下结论，可以带着这份分数去和教练做一次 1v1 对话，结合真实经历进一步校准。\n`;
+  } else {
+    matched.forEach((key, i) => {
+      const p = PATH_PROFILES[key];
+      md += `### ${i === 0 ? "【主要倾向】" : "【次要倾向】"}${p.title}\n\n`;
+      md += `${p.feature}\n\n`;
+      p.tips.forEach(t => { md += `- ${t}\n`; });
+      if(p.note) md += `\n> ${p.note}\n`;
+      if(p.followup) md += `\n**子形态判断问题：** ${p.followup}\n`;
+      md += `\n`;
+    });
+  }
+
+  const f1 = a.F1, f2 = a.F2, f3 = a.F3, f3note = a.F3note;
+  const constraintsTrue = [];
+  if(f1) constraintsTrue.push("你有明确的签证/身份限制，会影响可选择的公司/地区范围。");
+  if(f2) constraintsTrue.push("你有短期（1年内）稳定收入的现实压力，高风险路径可能需要先延后。");
+  if(f3) constraintsTrue.push(`家人/伴侣对你的职业选择有明确期待或反对意见${f3note ? "：“" + f3note + "”" : "。"}`);
+
+  if(constraintsTrue.length > 0){
+    md += `## 三、现实约束提醒\n\n`;
+    constraintsTrue.forEach(c => { md += `- ${c}\n`; });
+    md += `\n**使用建议：** 路径倾向反映的是你的偏好，不代表可以忽略现实约束。如果两者冲突，建议把约束当作"当下可执行的第一步"的边界条件，而不是否定自己的倾向——比如倾向创业但短期需要稳定收入，可以先在大厂/成熟公司积累 12-18 个月再切换。\n`;
+  }
+
+  md += `\n---\n\n以下结果基于你的作答自动计算，仅供参考，建议结合教练 1v1 对话进一步校准。\n`;
+  md += `课程配套材料：《设计师职业发展路径》《设计师职业发展自测工具》\n`;
+
+  return md;
+}
+
+function downloadReport(){
+  const md = buildReportMarkdown();
+  const blob = new Blob([md], { type: "text/markdown;charset=utf-8" });
+  const url = URL.createObjectURL(blob);
+  const dateTag = new Date().toISOString().slice(0,10);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = `设计师职业发展自测报告-${dateTag}.md`;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+}
+
 function renderResults(){
   const scores = computeScores();
   const matched = matchPaths(scores);
@@ -796,7 +858,7 @@ function renderResults(){
 
       ${constraintHtml}
 
-      <button class="btn-ghost btn-block" onclick="window.print()">打印 / 保存为 PDF</button>
+      <button class="btn-ghost btn-block" onclick="downloadReport()">下载报告</button>
       <button class="btn-ghost btn-block" onclick="if(confirm('确定要重新测评吗？当前结果将被清除。')) resetState()">重新测评</button>
     </div>
     <footer class="hint">课程配套材料：《设计师职业发展路径》《设计师职业发展自测工具》</footer>
