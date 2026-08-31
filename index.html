@@ -17,6 +17,19 @@
     --warn-soft: #f7ece4;
     --radius: 16px;
     --maxw: 640px;
+
+    /* z-index scale */
+    --z-header: 10;
+    --z-overlay: 100;
+
+    /* motion tokens */
+    --ease-out: cubic-bezier(0.32, 0.72, 0, 1);
+    --ease-in-out: cubic-bezier(0.45, 0, 0.15, 1);
+    --ease-in: cubic-bezier(0.5, 0, 1, 1);
+    --dur-fast: 120ms;
+    --dur-base: 180ms;
+    --dur-enter: 260ms;
+    --dur-exit: 180ms;
   }
   *{box-sizing:border-box;}
   html,body{margin:0;padding:0;}
@@ -38,7 +51,7 @@
     top:0;
     background:var(--bg);
     padding:12px 0 16px;
-    z-index:10;
+    z-index:var(--z-header);
   }
   .brand{
     font-size:13px;
@@ -54,9 +67,12 @@
   }
   .progress-fill{
     height:100%;
+    width:100%;
     background:var(--accent);
     border-radius:99px;
-    transition:width .35s ease;
+    transform:scaleX(0);
+    transform-origin:left;
+    transition:transform var(--dur-enter) var(--ease-out);
   }
   .progress-label{
     display:flex;
@@ -64,6 +80,7 @@
     font-size:12px;
     color:var(--ink-soft);
     margin-top:6px;
+    font-variant-numeric:tabular-nums;
   }
 
   .card{
@@ -72,10 +89,23 @@
     border-radius:var(--radius);
     padding:28px 24px;
     margin-top:8px;
+    isolation:isolate;
   }
 
-  h1{font-size:22px;margin:0 0 12px;}
-  h2{font-size:19px;margin:0 0 14px;}
+  /* one-shot enter animation for each screen; direction-aware */
+  .card.enter-forward{ animation: slideInForward var(--dur-enter) var(--ease-out); }
+  .card.enter-back{ animation: slideInBack var(--dur-enter) var(--ease-out); }
+  @keyframes slideInForward{
+    from{ opacity:0; transform:translateX(10px); }
+    to{ opacity:1; transform:translateX(0); }
+  }
+  @keyframes slideInBack{
+    from{ opacity:0; transform:translateX(-10px); }
+    to{ opacity:1; transform:translateX(0); }
+  }
+
+  h1{font-size:22px;margin:0 0 12px;text-wrap:balance;}
+  h2{font-size:19px;margin:0 0 14px;text-wrap:balance;}
   h3{font-size:16px;margin:24px 0 10px;}
   p{margin:0 0 12px;color:var(--ink);}
   .muted{color:var(--ink-soft);font-size:14px;}
@@ -95,6 +125,7 @@
     font-weight:600;
     margin:0 0 22px;
     line-height:1.55;
+    text-wrap:balance;
   }
 
   .scale{
@@ -110,13 +141,25 @@
     border:1.5px solid var(--line);
     border-radius:12px;
     cursor:pointer;
-    transition:border-color .15s, background .15s;
     background:#fff;
+    transition-property: border-color, background-color, box-shadow;
+    transition-duration: var(--dur-base);
+    transition-timing-function: var(--ease-out);
   }
-  .scale-option:hover{border-color:#c8d8d2;}
+  @media (hover:hover) and (pointer:fine){
+    .scale-option:hover{border-color:#c8d8d2;}
+    .bool-option:hover{border-color:#c8d8d2;}
+  }
+  .scale-option:active{ transform:scale(0.99); }
   .scale-option.selected{
     border-color:var(--accent);
     background:var(--accent-soft);
+  }
+  .scale-option:focus-visible,
+  .bool-option:focus-visible,
+  button:focus-visible{
+    outline:2px solid var(--ink);
+    outline-offset:2px;
   }
   .scale-num{
     width:28px;height:28px;
@@ -126,11 +169,20 @@
     font-size:13px;font-weight:600;
     flex-shrink:0;
     color:var(--ink-soft);
+    font-variant-numeric:tabular-nums;
+    transition-property: border-color, background-color, color, transform;
+    transition-duration: var(--dur-base);
+    transition-timing-function: var(--ease-out);
   }
   .scale-option.selected .scale-num{
     border-color:var(--accent);
     background:var(--accent);
     color:#fff;
+    animation: popIn var(--dur-base) var(--ease-out);
+  }
+  @keyframes popIn{
+    from{ transform:scale(0.75); }
+    to{ transform:scale(1); }
   }
   .scale-copy{font-size:14.5px;}
   .scale-copy b{display:block;font-size:14.5px;font-weight:600;}
@@ -139,6 +191,8 @@
   .bool-row{display:flex;gap:12px;}
   .bool-option{
     flex:1;
+    min-height:44px;
+    display:flex;align-items:center;justify-content:center;
     text-align:center;
     padding:16px;
     border:1.5px solid var(--line);
@@ -146,7 +200,11 @@
     cursor:pointer;
     font-weight:600;
     background:#fff;
+    transition-property: border-color, background-color, color, box-shadow;
+    transition-duration: var(--dur-base);
+    transition-timing-function: var(--ease-out);
   }
+  .bool-option:active{ transform:scale(0.98); }
   .bool-option.selected{border-color:var(--accent);background:var(--accent-soft);color:var(--accent);}
 
   textarea{
@@ -159,8 +217,13 @@
     resize:vertical;
     min-height:64px;
     margin-top:10px;
+    transition: border-color var(--dur-base) var(--ease-out), box-shadow var(--dur-base) var(--ease-out);
   }
-  textarea:focus{outline:none;border-color:var(--accent);}
+  textarea:focus{
+    outline:none;
+    border-color:var(--accent);
+    box-shadow:0 0 0 3px var(--accent-soft);
+  }
 
   .nav-row{
     display:flex;
@@ -174,20 +237,29 @@
     border-radius:12px;
     border:none;
     padding:14px 20px;
+    min-height:44px;
     cursor:pointer;
-    transition:opacity .15s, transform .05s;
+    transition-property: opacity, transform, background-color, box-shadow;
+    transition-duration: var(--dur-fast);
+    transition-timing-function: var(--ease-out);
   }
-  button:active{transform:scale(0.98);}
+  button:active:not(:disabled){ transform:scale(0.96); }
   .btn-primary{
     background:var(--accent);
     color:#fff;
     flex:1;
+  }
+  @media (hover:hover) and (pointer:fine){
+    .btn-primary:hover:not(:disabled){ box-shadow:0 2px 10px rgba(47,111,94,0.25); }
   }
   .btn-primary:disabled{opacity:.35;cursor:not-allowed;}
   .btn-ghost{
     background:transparent;
     color:var(--ink-soft);
     border:1.5px solid var(--line);
+  }
+  @media (hover:hover) and (pointer:fine){
+    .btn-ghost:hover{ border-color:#c8d8d2; color:var(--ink); }
   }
   .btn-block{width:100%;margin-top:14px;}
 
@@ -201,7 +273,7 @@
     font-size:14.5px;
   }
   .intro-list li:last-child{border-bottom:none;}
-  .intro-list .n{color:var(--accent);font-weight:700;}
+  .intro-list .n{color:var(--accent);font-weight:700;font-variant-numeric:tabular-nums;}
 
   /* Results */
   .score-row{
@@ -220,16 +292,28 @@
   }
   .score-bar-fill{
     height:100%;
+    width:100%;
     background:var(--accent);
     border-radius:99px;
+    transform:scaleX(0);
+    transform-origin:left;
+    transition:transform 700ms var(--ease-out);
+    transition-delay:80ms;
   }
-  .score-num{width:34px;text-align:right;font-size:13px;font-weight:700;color:var(--ink);flex-shrink:0;}
+  .score-num{width:34px;text-align:right;font-size:13px;font-weight:700;color:var(--ink);flex-shrink:0;font-variant-numeric:tabular-nums;}
 
   .path-card{
     border:1.5px solid var(--line);
     border-radius:14px;
     padding:20px;
     margin-top:14px;
+    opacity:0;
+    transform:translateY(8px);
+    animation: cardRise var(--dur-enter) var(--ease-out) forwards;
+    animation-delay: calc(var(--i, 0) * 70ms + 80ms);
+  }
+  @keyframes cardRise{
+    to{ opacity:1; transform:translateY(0); }
   }
   .path-card.primary{border-color:var(--accent);background:var(--accent-soft);}
   .path-badge{
@@ -281,10 +365,21 @@
     margin-top:28px;
   }
 
+  @media (prefers-reduced-motion: reduce){
+    .card.enter-forward,
+    .card.enter-back,
+    .scale-option.selected .scale-num,
+    .path-card{ animation:none !important; opacity:1 !important; transform:none !important; }
+    .progress-fill,
+    .score-bar-fill{ transition:none !important; }
+    *{ transition-duration:0.001ms !important; }
+  }
+
   @media print{
     header.top, .nav-row, .btn-block, footer.hint{display:none !important;}
     body{background:#fff;}
-    .card{border:none;padding:0;}
+    .card{border:none;padding:0;animation:none;}
+    .score-bar-fill{transform:scaleX(1) !important;}
   }
 </style>
 </head>
@@ -351,6 +446,10 @@ let state = loadState() || {
   answers: {},       // { A1: 4, F3note: "..." }
 };
 
+// 仅在本次会话内追踪导航方向与是否已完成首次渲染（不持久化）
+let lastDirection = "forward";
+let hasRenderedOnce = false;
+
 function saveState(){
   try{
     localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
@@ -367,6 +466,7 @@ function loadState(){
 }
 function resetState(){
   state = { step:0, answers:{} };
+  lastDirection = "forward";
   saveState();
   render();
 }
@@ -482,13 +582,33 @@ function render(){
   } else {
     renderResults();
   }
+
+  // 首次挂载（首屏加载）不播放进入动画；用户触发的后续切换才播放，且区分方向
+  const cardEl = app.querySelector(".card");
+  if(cardEl){
+    if(hasRenderedOnce){
+      cardEl.classList.add(lastDirection === "back" ? "enter-back" : "enter-forward");
+    }
+  }
+  hasRenderedOnce = true;
+
   window.scrollTo({top:0, behavior:"instant" in window ? "instant" : "auto"});
+
+  // 进度条 / 结果分数条：下一帧再设置目标值，触发 transform 过渡而不是从最终态硬切
+  requestAnimationFrame(() => {
+    document.querySelectorAll(".progress-fill[data-pct]").forEach(el => {
+      el.style.transform = `scaleX(${el.dataset.pct / 100})`;
+    });
+    document.querySelectorAll(".score-bar-fill[data-pct]").forEach(el => {
+      el.style.transform = `scaleX(${el.dataset.pct / 100})`;
+    });
+  });
 }
 
 function progressBar(current, total){
   const pct = Math.round((current/total) * 100);
   return `
-    <div class="progress-track"><div class="progress-fill" style="width:${pct}%"></div></div>
+    <div class="progress-track"><div class="progress-fill" data-pct="${pct}"></div></div>
     <div class="progress-label"><span>进度</span><span>${current} / ${total}</span></div>
   `;
 }
@@ -523,22 +643,31 @@ function renderQuestion(idx){
 
   let bodyHtml = "";
   if(q.type === "scale"){
-    bodyHtml = `<div class="scale">` + SCALE_LABELS.map(opt => {
-      const sel = state.answers[q.id] === opt.v ? "selected" : "";
+    bodyHtml = `<div class="scale" role="radiogroup" aria-label="${q.text}">` + SCALE_LABELS.map(opt => {
+      const sel = state.answers[q.id] === opt.v;
       return `
-        <div class="scale-option ${sel}" onclick="answerScale('${q.id}', ${opt.v})">
+        <div class="scale-option ${sel ? "selected" : ""}"
+             role="radio" aria-checked="${sel}" tabindex="0"
+             onclick="answerScale('${q.id}', ${opt.v})"
+             onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();answerScale('${q.id}', ${opt.v});}">
           <div class="scale-num">${opt.v}</div>
           <div class="scale-copy"><b>${opt.label}</b>${opt.sub ? `<span>${opt.sub}</span>` : ""}</div>
         </div>
       `;
     }).join("") + `</div>`;
   } else if(q.type === "bool"){
-    const yesSel = state.answers[q.id] === true ? "selected" : "";
-    const noSel = state.answers[q.id] === false ? "selected" : "";
+    const yesSel = state.answers[q.id] === true;
+    const noSel = state.answers[q.id] === false;
     bodyHtml = `
-      <div class="bool-row">
-        <div class="bool-option ${yesSel}" onclick="answerBool('${q.id}', true)">是</div>
-        <div class="bool-option ${noSel}" onclick="answerBool('${q.id}', false)">否</div>
+      <div class="bool-row" role="radiogroup" aria-label="${q.text}">
+        <div class="bool-option ${yesSel ? "selected" : ""}"
+             role="radio" aria-checked="${yesSel}" tabindex="0"
+             onclick="answerBool('${q.id}', true)"
+             onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();answerBool('${q.id}', true);}">是</div>
+        <div class="bool-option ${noSel ? "selected" : ""}"
+             role="radio" aria-checked="${noSel}" tabindex="0"
+             onclick="answerBool('${q.id}', false)"
+             onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();answerBool('${q.id}', false);}">否</div>
       </div>
       ${q.withNote ? `<textarea placeholder="如有期待或反对意见，可以简单写一下（选填）" oninput="answerNote('${q.id}', this.value)">${state.answers[q.id+"note"] || ""}</textarea>` : ""}
     `;
@@ -564,19 +693,29 @@ function renderQuestion(idx){
 function answerScale(id, val){
   state.answers[id] = val;
   saveState();
-  render();
+  renderInPlace();
 }
 function answerBool(id, val){
   state.answers[id] = val;
   saveState();
-  render();
+  renderInPlace();
 }
 function answerNote(id, val){
   state.answers[id+"note"] = val;
   saveState();
 }
 
+// 选择答案属于同一屏内的状态更新，不是“翻页”，因此不触发卡片进入动画，
+// 避免每次点选项都整屏重新滑入。
+function renderInPlace(){
+  const prevHasRendered = hasRenderedOnce;
+  hasRenderedOnce = false;
+  render();
+  hasRenderedOnce = prevHasRendered;
+}
+
 function goTo(step){
+  lastDirection = step < state.step ? "back" : "forward";
   if(step < 0) step = 0;
   state.step = step;
   saveState();
@@ -594,7 +733,7 @@ function renderResults(){
     return `
       <div class="score-row">
         <div class="score-label">${DIMENSIONS[k].name}</div>
-        <div class="score-bar-track"><div class="score-bar-fill" style="width:${pct}%"></div></div>
+        <div class="score-bar-track"><div class="score-bar-fill" data-pct="${pct}"></div></div>
         <div class="score-num">${v.toFixed(1)}</div>
       </div>
     `;
@@ -603,7 +742,7 @@ function renderResults(){
   let pathsHtml = "";
   if(matched.length === 0){
     pathsHtml = `
-      <div class="path-card">
+      <div class="path-card" style="--i:0;">
         <div class="path-title">你的分数比较居中，倾向尚未明显分化</div>
         <p class="muted" style="font-size:13.5px;">这通常说明你还处在探索期，或者对多条路径都有一定兴趣。建议不要急于下结论，可以带着这份分数去和教练做一次 1v1 对话，结合真实经历进一步校准。</p>
       </div>
@@ -613,7 +752,7 @@ function renderResults(){
       const p = PATH_PROFILES[key];
       const isPrimary = i === 0;
       return `
-        <div class="path-card ${isPrimary ? "primary" : ""}">
+        <div class="path-card ${isPrimary ? "primary" : ""}" style="--i:${i};">
           <span class="path-badge ${isPrimary ? "primary" : "secondary"}">${isPrimary ? "主要倾向" : "次要倾向"}</span>
           <div class="path-title">${p.title}</div>
           <div class="path-feature">${p.feature}</div>
